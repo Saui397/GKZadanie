@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo App - Material Design</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="blue darken-2">
+        <div class="nav-wrapper container">
+            <a href="#" class="brand-logo">
+                <i class="material-icons left">check_circle</i>ToDo App
+            </a>
+            <ul class="right hide-on-med-and-down">
+                <li>
+                    <span class="badge white-text blue darken-3" id="task-counter">
+                        <span id="active-count">0</span> aktywnych / <span id="total-count">0</span> wszystkich
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container" style="margin-top: 2rem;">
+        <div class="row">
+            <div class="col s12">
+                <ul class="tabs">
+                    <li class="tab col s3">
+                        <a href="#all-tasks" class="active filter-btn" data-filter="all">
+                            <i class="material-icons left">list</i>Wszystkie
+                        </a>
+                    </li>
+                    <li class="tab col s3">
+                        <a href="#active-tasks" class="filter-btn" data-filter="active">
+                            <i class="material-icons left">assignment</i>Aktywne
+                        </a>
+                    </li>
+                    <li class="tab col s3">
+                        <a href="#completed-tasks" class="filter-btn" data-filter="completed">
+                            <i class="material-icons left">check_circle</i>Zakończone
+                        </a>
+                    </li>
+                    <li class="tab col s3">
+                        <a href="#archived-tasks" class="filter-btn" data-filter="archived">
+                            <i class="material-icons left">archive</i>Archiwum
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col s12 m6">
+                <div class="input-field">
+                    <i class="material-icons prefix">search</i>
+                    <input type="text" id="search-input" placeholder="Wyszukaj zadania...">
+                    <label for="search-input">Wyszukaj zadania</label>
+                </div>
+            </div>
+            <div class="col s12 m3">
+                <div class="input-field">
+                    <select id="priority-filter">
+                        <option value="all">Wszystkie priorytety</option>
+                        <option value="high">Wysoki</option>
+                        <option value="medium">Średni</option>
+                        <option value="low">Niski</option>
+                    </select>
+                    <label>Filtruj po priorytecie</label>
+                </div>
+            </div>
+            <div class="col s12 m3">
+                <div class="input-field">
+                    <select id="category-filter">
+                        <option value="all">Wszystkie kategorie</option>
+                    </select>
+                    <label>Filtruj po kategorii</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col s12 m4">
+                <div class="input-field">
+                    <select id="sort-select">
+                        <option value="date-desc">Data utworzenia (najnowsze)</option>
+                        <option value="date-asc">Data utworzenia (najstarsze)</option>
+                        <option value="priority-desc">Priorytet (wysoki-niski)</option>
+                        <option value="priority-asc">Priorytet (niski-wysoki)</option>
+                        <option value="deadline-asc">Deadline (najbliższe)</option>
+                        <option value="deadline-desc">Deadline (najdalsze)</option>
+                        <option value="executor">Wykonawca (A-Z)</option>
+                        <option value="title">Tytuł (A-Z)</option>
+                    </select>
+                    <label>Sortuj według</label>
+                </div>
+            </div>
+            <div class="col s12 m8">
+                <div class="right-align" style="margin-top: 1.5rem;">
+                    <a class="btn dropdown-trigger waves-effect waves-light blue darken-2" id="export-btn" data-target="export-menu" href="#!">
+                        <i class="material-icons left">file_download</i>Eksportuj
+                    </a>
+                    <ul id="export-menu" class="dropdown-content">
+                        <li><a href="#!" onclick="event.preventDefault(); TodoApp.exportToJSON();"><i class="material-icons">code</i>JSON</a></li>
+                        <li><a href="#!" onclick="event.preventDefault(); TodoApp.exportToCSV();"><i class="material-icons">table_chart</i>CSV</a></li>
+                        <li><a href="#!" onclick="event.preventDefault(); TodoApp.exportToTXT();"><i class="material-icons">description</i>TXT</a></li>
+                    </ul>
+                    <button class="btn waves-effect waves-light green darken-2" id="import-btn" style="margin-left: 10px;">
+                        <i class="material-icons left">file_upload</i>Importuj JSON
+                    </button>
+                    <button class="btn waves-effect waves-light purple darken-2" id="print-btn" style="margin-left: 10px;">
+                        <i class="material-icons left">print</i>Drukuj
+                    </button>
+                    <button class="btn waves-effect waves-light orange darken-2" id="clear-completed-btn" style="margin-left: 10px;">
+                        <i class="material-icons left">delete_sweep</i>Wyczyść zakończone
+                    </button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col s12">
+                <ul class="collapsible">
+                    <li>
+                        <div class="collapsible-header">
+                            <i class="material-icons">bar_chart</i>
+                            <span>Statystyki</span>
+                            <span class="badge" id="completed-count">0</span>
+                        </div>
+                        <div class="collapsible-body">
+                            <div id="statistics-content"></div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="row" id="bulk-actions" style="display: none;">
+            <div class="col s12">
+                <div class="card blue lighten-4">
+                    <div class="card-content">
+                        <span class="card-title">
+                            <i class="material-icons left">select_all</i>
+                            Operacje masowe (<span id="selected-count">0</span> zaznaczonych)
+                        </span>
+                        <div class="row" style="margin-top: 1rem;">
+                            <div class="col s12">
+                                <button class="btn waves-effect waves-light blue darken-2" id="select-all-btn">
+                                    <i class="material-icons left">check_box</i>Zaznacz wszystkie
+                                </button>
+                                <button class="btn waves-effect waves-light green darken-2" id="bulk-complete-btn" style="margin-left: 10px;">
+                                    <i class="material-icons left">check_circle</i>Zakończ zaznaczone
+                                </button>
+                                <button class="btn waves-effect waves-light red darken-2" id="bulk-delete-btn" style="margin-left: 10px;">
+                                    <i class="material-icons left">delete</i>Usuń zaznaczone
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col s12">
+                <div class="card">
+                    <div class="card-content">
+                        <span class="card-title">
+                            <i class="material-icons left">add_circle</i>
+                            <span id="form-title">Dodaj nowe zadanie</span>
+                        </span>
+                        <form id="task-form">
+                            <div class="row">
+                                <div class="input-field col s12 m6">
+                                    <i class="material-icons prefix">title</i>
+                                    <input id="task-title" type="text" class="validate" required>
+                                    <label for="task-title">Tytuł zadania *</label>
+                                </div>
+                                <div class="input-field col s12 m6">
+                                    <i class="material-icons prefix">person</i>
+                                    <input id="task-executor" type="text">
+                                    <label for="task-executor">Wykonawca</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="input-field col s12">
+                                    <i class="material-icons prefix">description</i>
+                                    <textarea id="task-description" class="materialize-textarea"></textarea>
+                                    <label for="task-description">Opis zadania</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="input-field col s12 m3">
+                                    <i class="material-icons prefix">flag</i>
+                                    <select id="task-priority">
+                                        <option value="low">Niski</option>
+                                        <option value="medium" selected>Średni</option>
+                                        <option value="high">Wysoki</option>
+                                    </select>
+                                    <label>Priorytet</label>
+                                </div>
+                                <div class="input-field col s12 m3">
+                                    <i class="material-icons prefix">event</i>
+                                    <input type="text" id="task-deadline" class="datepicker">
+                                    <label for="task-deadline">Deadline</label>
+                                </div>
+                                <div class="input-field col s12 m3">
+                                    <i class="material-icons prefix">label</i>
+                                    <input id="task-category" type="text">
+                                    <label for="task-category">Kategoria</label>
+                                </div>
+                                <div class="input-field col s12 m3">
+                                    <i class="material-icons prefix">local_offer</i>
+                                    <input id="task-tags" type="text" placeholder="tag1, tag2, tag3">
+                                    <label for="task-tags">Tagi (oddzielone przecinkami)</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="input-field col s12 m4">
+                                    <i class="material-icons prefix">schedule</i>
+                                    <input id="task-estimated-time" type="text" placeholder="np. 2h, 30min">
+                                    <label for="task-estimated-time">Szacowany czas</label>
+                                </div>
+                                <div class="input-field col s12 m8">
+                                    <i class="material-icons prefix">note</i>
+                                    <input id="task-notes" type="text">
+                                    <label for="task-notes">Notatki</label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col s12">
+                                    <label>
+                                        <input type="checkbox" id="task-pinned" class="filled-in">
+                                        <span>Przypnij zadanie</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col s12">
+                                    <button class="btn waves-effect waves-light blue darken-2" type="submit" id="submit-btn">
+                                        <i class="material-icons left">add</i>Dodaj zadanie
+                                    </button>
+                                    <button class="btn waves-effect waves-light grey" type="button" id="cancel-btn" style="display: none;">
+                                        <i class="material-icons left">cancel</i>Anuluj edycję
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col s12">
+                <div id="tasks-container">
+                    <div class="center-align" id="empty-message" style="display: none;">
+                        <i class="material-icons large grey-text">inbox</i>
+                        <p class="grey-text">Brak zadań do wyświetlenia</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <h4>Potwierdzenie usunięcia</h4>
+            <p>Czy na pewno chcesz usunąć to zadanie?</p>
+        </div>
+        <div class="modal-footer">
+            <a href="#!" class="modal-close waves-effect waves-red btn-flat">Anuluj</a>
+            <a href="#!" class="waves-effect waves-green btn-flat" id="confirm-delete">Usuń</a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
