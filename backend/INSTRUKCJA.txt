@@ -1,0 +1,60 @@
+═══════════════════════════════════════════════════════════════
+  INSTRUKCJA URUCHOMIENIA TODO API
+═══════════════════════════════════════════════════════════════
+
+SPOSÓB 1 - NAJPROSTSZY (Windows):
+─────────────────────────────────
+1. Kliknij dwukrotnie na plik: START.bat
+2. Gotowe! Serwer uruchomi się automatycznie.
+
+───────────────────────────────────────────────────────────────
+
+SPOSÓB 2 - RĘCZNY (Windows/Linux/Mac):
+──────────────────────────────────────
+1. Otwórz terminal/wiersz poleceń
+2. Przejdź do folderu backend:
+   
+   Windows:
+   cd backend
+   
+   Linux/Mac:
+   cd backend
+
+3. Zainstaluj zależności (tylko pierwszy raz):
+   npm install
+
+4. Uruchom serwer:
+   node server.js
+
+───────────────────────────────────────────────────────────────
+
+WYMAGANIA:
+──────────
+✓ Node.js (wersja 14 lub nowsza)
+  Pobierz z: https://nodejs.org/
+
+───────────────────────────────────────────────────────────────
+
+PO URUCHOMIENIU:
+────────────────
+✓ Serwer działa na: http://localhost:2300
+✓ Sprawdź status: http://localhost:2300/health
+✓ API jest gotowe do użycia!
+
+───────────────────────────────────────────────────────────────
+
+TESTOWANIE:
+───────────
+Aby przetestować API, uruchom w osobnym oknie terminala:
+  test-api-simple.bat
+
+(Pamiętaj: serwer musi być uruchomiony!)
+
+───────────────────────────────────────────────────────────────
+
+ZATRZYMANIE SERWERA:
+────────────────────
+W oknie terminala naciśnij: Ctrl+C
+
+═══════════════════════════════════════════════════════════════
+
